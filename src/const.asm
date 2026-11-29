@@ -46,6 +46,7 @@
 
 // PETSCII control codes
 .const K_STOP     = $03
+.const K_F7       = $88
 .const K_RETURN   = $0d
 .const K_DOWN     = $11
 .const K_RVSON    = $12

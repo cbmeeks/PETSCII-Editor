@@ -32,7 +32,7 @@ test:
 	java -jar $(KICKASS) src/main.asm -define TEST -o build/petscii_test.prg -symbolfiledir build
 	$(X64) -default +sound -warp -autostartprgmode 1 -autostart build/petscii_test.prg \
 		-limitcycles 12000000 -exitscreenshot build/test.png >/dev/null 2>&1 || true
-	@echo "Screenshot: build/test.png  (expected: SAFD, a spade, a red D; next row 5 Xs and a Z)"
+	@echo "Screenshot: build/test.png  (expected: SAFD, a spade, a red D; next row 5 Xs, Z and 2)"
 
 clean:
 	rm -rf build

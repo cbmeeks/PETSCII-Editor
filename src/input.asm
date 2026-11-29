@@ -16,6 +16,9 @@ handle_key:
         cmp #K_STOP
         bne !+
         jmp exit_dialog         // returns C=1 for Yes, C=0 for No
+!:      cmp #K_F7
+        bne !+
+        jmp about_dialog        // returns C=0
 
         // control keys
 !:      ldx #ctl_keys_end - ctl_keys - 1

@@ -310,6 +310,14 @@ test_script:
         .byte  3,      0,   0,   0,   0, $80,   0,   0,   0     // N: cancel
         .byte  3,      0,   0,   0,   0,   0,   0,   0,   0
         .byte  3,      0, $10,   0,   0,   0,   0,   0,   0     // Z: editing resumes
+        .byte  3,      0,   0,   0,   0,   0,   0,   0,   0
+        .byte  3,    $08,   0,   0,   0,   0,   0,   0,   0     // F7: about
+        .byte 10,      0,   0,   0,   0,   0,   0,   0,   0
+#if !TEST_ABOUT
+        .byte  3,      0,   0,   0,   0,   0,   0,   0, $80     // RUN/STOP: close about
+        .byte 10,      0,   0,   0,   0,   0,   0,   0,   0
+        .byte  3,      0,   0,   0,   0,   0,   0,   0, $08     // 2: editing resumes
+#endif
 #endif
         .byte  0
 #endif
