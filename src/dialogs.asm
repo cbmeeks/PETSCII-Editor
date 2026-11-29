@@ -10,7 +10,9 @@ exit_dialog:
         ldx #>exit_win
         jsr win_open
 ed_wait:
-        jsr GETIN
+        jsr wait_frame
+        jsr kbd_scan
+        jsr kbd_get
         and #$7f                // shifted or not
         cmp #$59                // Y
         beq ed_yes

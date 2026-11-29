@@ -1,12 +1,18 @@
 // ---------------------------------------------------------------
-// Input: keyboard (KERNAL GETIN) and joystick port 2
+// Input: key handling (codes from keyboard.asm) and joystick port 2
 // ---------------------------------------------------------------
 
-// key_poll - returns C=1 if the user confirmed exit
+// key_poll - handle every queued key; returns C=1 if exit confirmed
 key_poll:
-        jsr GETIN
+        jsr kbd_get
         cmp #0
         beq kp_none
+        jsr handle_key
+        bcc key_poll
+        rts
+
+// handle_key - A = PETSCII code; returns C=1 if exit confirmed
+handle_key:
         cmp #K_STOP
         bne !+
         jmp exit_dialog         // returns C=1 for Yes, C=0 for No

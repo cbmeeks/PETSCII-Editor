@@ -15,6 +15,7 @@
 .const zp_clr     = $fd            // colour RAM pointer
 .const zp_ws      = $f7            // window save-stack pointer (persistent)
 .const zp_txt     = $f9            // text / descriptor pointer
+.const ts_ptr     = $02            // test build only: script pointer
 
 // VIC-II
 .const VIC_SP0X   = $d000
@@ -24,6 +25,7 @@
 .const VIC_RASTER = $d012
 .const VIC_SPENA  = $d015
 .const VIC_SPYEXP = $d017
+.const VIC_IRQFLAG = $d019
 .const VIC_MEMPTR = $d018
 .const VIC_SPPRIO = $d01b
 .const VIC_SPMC   = $d01c
@@ -36,12 +38,10 @@
 .const CIA1_PRA   = $dc00          // joystick port 2
 
 // KERNAL / system
-.const GETIN      = $ffe4
 .const CLRSCR     = $e544
 .const KB_COUNT   = $c6            // chars in keyboard buffer
 .const KB_CURKEY  = $cb            // current key matrix code ($40 = none)
 .const TXT_COLOR  = $0286
-.const KB_REPEAT  = $028a
 .const SHIFT_LOCK = $0291          // $80 = disable SHIFT+C= charset switch
 
 // PETSCII control codes

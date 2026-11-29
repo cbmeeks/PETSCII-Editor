@@ -11,6 +11,7 @@ start:
         jsr init
 main_loop:
         jsr wait_frame
+        jsr kbd_scan
         jsr cursor_update
         jsr joy_poll
         jsr key_poll            // C=1 -> user confirmed exit
@@ -22,14 +23,11 @@ init:
         // remember system settings we change
         lda SHIFT_LOCK
         sta save_shift
-        lda KB_REPEAT
-        sta save_repeat
         lda VIC_MEMPTR
         sta save_memptr
 
         lda #$80
         sta SHIFT_LOCK          // no SHIFT+C= charset toggle
-        sta KB_REPEAT           // all keys repeat
         lda #$15
         sta VIC_MEMPTR          // upper case / graphics charset
 
@@ -66,29 +64,48 @@ init:
         lda #>WS_BASE
         sta zp_ws+1
 
+#if TEST
+        lda #<test_script
+        sta ts_ptr
+        lda #>test_script
+        sta ts_ptr+1
+#endif
+        jsr frame_init
+        jsr kbd_clear
         jsr flush_keys
         jsr cursor_init
         rts
 
 // ---------------------------------------------------------------
-// wait_frame - sync to raster line $fb once per frame
+// wait_frame - sync to raster line $fb once per frame.
+// Polls the VIC raster latch ($d019 bit 0; the raster IRQ itself
+// stays disabled), so a frame is never missed even when the KERNAL
+// IRQ runs across line $fb.
+frame_init:
+        lda #$fb
+        sta VIC_RASTER
+        lda VIC_CTRL1
+        and #$7f
+        sta VIC_CTRL1
+        lda #$01
+        sta VIC_IRQFLAG
+        rts
+
 wait_frame:
-!:      lda VIC_RASTER
-        cmp #$fb
-        beq !-                  // make sure we leave the line first
-!:      lda VIC_RASTER
-        cmp #$fb
-        bne !-
-        bit VIC_CTRL1
-        bmi !-
+        lda #$01
+!:      bit VIC_IRQFLAG
+        beq !-
+        sta VIC_IRQFLAG         // acknowledge
         rts
 
 // ---------------------------------------------------------------
-// flush_keys - wait for all keys released, empty keyboard buffer
+// flush_keys - wait until no key is held, then empty all buffers
 flush_keys:
-!:      lda KB_CURKEY
-        cmp #$40
+!:      jsr wait_frame
+        jsr kbd_scan
+        lda kb_any
         bne !-
+        jsr kbd_clear
         lda #0
         sta KB_COUNT
         rts
@@ -99,8 +116,6 @@ do_exit:
         sta VIC_SPENA
         lda save_shift
         sta SHIFT_LOCK
-        lda save_repeat
-        sta KB_REPEAT
         lda save_memptr
         sta VIC_MEMPTR
         lda #14
@@ -113,11 +128,11 @@ do_exit:
         rts                     // back to BASIC (READY.)
 
 save_shift:     .byte 0
-save_repeat:    .byte 0
 save_memptr:    .byte 0
 
 #import "cursor.asm"
 #import "canvas.asm"
+#import "keyboard.asm"
 #import "input.asm"
 #import "window.asm"
 #import "dialogs.asm"
