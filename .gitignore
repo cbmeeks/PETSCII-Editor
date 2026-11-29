@@ -12,3 +12,6 @@ ByteDump.txt
 # VICE leftovers
 /monitor.log
 /new.png
+
+# Editor settings
+.vscode/
