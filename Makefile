@@ -26,13 +26,9 @@ run: $(PRG)
 rund64: $(D64)
 	$(X64) -autostart-warp -drive8truedrive -moncommands build/main.vs -autostart $(D64)
 
-# Test build: keyboard scanner fed by a scripted key matrix
+# Scripted tests: build variants, run them in VICE, check the disks
 test:
-	@mkdir -p build
-	java -jar $(KICKASS) src/main.asm -define TEST -o build/petscii_test.prg -symbolfiledir build
-	$(X64) -default +sound -warp -autostartprgmode 1 -autostart build/petscii_test.prg \
-		-limitcycles 12000000 -exitscreenshot build/test.png >/dev/null 2>&1 || true
-	@echo "Screenshot: build/test.png  (expected: SAFD, a spade, a red D; next row 5 Xs, Z and 2)"
+	tests/run_tests.sh
 
 clean:
 	rm -rf build

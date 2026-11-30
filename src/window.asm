@@ -339,3 +339,145 @@ ws_pop:
         rts
 
 ws_y:   .byte 0
+
+// ---------------------------------------------------------------
+// Line builder: compose a line of screen codes in line_buf, then
+// write it into the top window with win_line.
+//
+//   lb_start    A = width: clear line_buf, column 1, reversed
+//   lb_petscii  append a PETSCII character
+//   lb_code     append a screen code
+//   lb_text     append A/X = screen-code string ending in $ff
+//   lb_dec3     append A/X (lo/hi) as 3 digits, right aligned
+//   win_line    A = relative row: write line_buf at line_col,
+//               ORed with line_rvs ($80 = on the panel, $00 =
+//               highlighted: panel colour on the background)
+// ---------------------------------------------------------------
+
+lb_start:
+        sta line_len
+        lda #$20
+        ldy #39
+!:      sta line_buf,y
+        dey
+        bpl !-
+        lda #0
+        sta lb_pos
+        lda #1
+        sta line_col
+        lda #$80
+        sta line_rvs
+        rts
+
+lb_petscii:
+        jsr p2s_raw
+        // fall through
+lb_code:
+        ldy lb_pos
+        cpy line_len
+        bcs !+
+        sta line_buf,y
+        inc lb_pos
+!:      rts
+
+lb_text:
+        sta zp_txt
+        stx zp_txt+1
+        ldy #0
+!:      lda (zp_txt),y
+        cmp #$ff
+        beq !+
+        sty lb_y
+        jsr lb_code
+        ldy lb_y
+        iny
+        bne !-
+!:      rts
+
+lb_dec3:
+        sta lb_num
+        stx lb_num+1
+        lda #0
+        sta lb_lead             // 0 = still in leading zeros
+        // cap at 999
+        lda lb_num+1
+        cmp #>1000
+        bcc !+
+        bne lb_cap
+        lda lb_num
+        cmp #<1000
+        bcc !+
+lb_cap: lda #<999
+        sta lb_num
+        lda #>999
+        sta lb_num+1
+!:      ldx #0                  // hundreds, then tens
+lb_digit:
+        lda #0
+        sta lb_cnt
+!:      lda lb_num
+        sec
+        sbc lb_pow_lo,x
+        tay
+        lda lb_num+1
+        sbc lb_pow_hi,x
+        bcc !+
+        sta lb_num+1
+        sty lb_num
+        inc lb_cnt
+        bne !-
+!:      lda lb_cnt
+        ora lb_lead
+        bne !+
+        lda #$20                // leading zero -> space
+        jsr lb_code
+        jmp lb_nextd
+!:      lda #1
+        sta lb_lead
+        lda lb_cnt
+        ora #$30
+        jsr lb_code
+lb_nextd:
+        inx
+        cpx #2
+        bne lb_digit
+        lda lb_num              // ones, always shown
+        ora #$30
+        jmp lb_code
+
+lb_pow_lo:  .byte <100, <10
+lb_pow_hi:  .byte >100, >10
+
+win_line:
+        clc
+        adc win_row
+        jsr win_row_ptrs
+        lda line_col
+        clc
+        adc zp_scr
+        sta zp_scr
+        sta zp_clr
+        bcc !+
+        inc zp_scr+1
+        inc zp_clr+1
+!:      ldy #0
+!:      cpy line_len
+        beq !+
+        lda line_buf,y
+        ora line_rvs
+        sta (zp_scr),y
+        lda win_pcol
+        sta (zp_clr),y
+        iny
+        bne !-
+!:      rts
+
+line_buf:   .fill 40, $20
+line_len:   .byte 0
+line_col:   .byte 1
+line_rvs:   .byte $80
+lb_pos:     .byte 0
+lb_y:       .byte 0
+lb_num:     .word 0
+lb_lead:    .byte 0
+lb_cnt:     .byte 0

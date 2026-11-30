@@ -286,38 +286,5 @@ tm_idle:
 ts_left:    .byte 0
 ts_cur:     .fill 8, 0
 
-// column bytes:      c0   c1   c2   c3   c4   c5   c6   c7
-test_script:
-        .byte  5,      0,   0,   0,   0,   0,   0,   0,   0     // idle
-        .byte  3,      0, $20,   0,   0,   0,   0,   0,   0     // S
-        .byte  3,      0, $24,   0,   0,   0,   0,   0,   0     // S + A (rollover)
-        .byte  3,      0, $04,   0,   0,   0,   0,   0,   0     // A
-        .byte  3,      0,   0, $20,   0,   0,   0,   0,   0     // F
-        .byte  3,      0,   0, $24,   0,   0,   0,   0,   0     // F + D (rollover)
-        .byte  3,      0,   0,   0,   0,   0,   0,   0,   0
-        .byte  3,      0, $84,   0,   0,   0,   0,   0,   0     // SHIFT + A
-        .byte  3,      0,   0,   0,   0,   0,   0,   0,   0
-        .byte  3,      0, $01,   0,   0,   0,   0,   0, $04     // CTRL + 3 (red)
-        .byte  3,      0,   0, $04,   0,   0,   0,   0,   0     // D
-        .byte  3,    $02,   0,   0,   0,   0,   0,   0,   0     // RETURN
-        .byte 30,      0,   0, $80,   0,   0,   0,   0,   0     // hold X: repeats
-        .byte  3,      0,   0,   0,   0,   0,   0,   0,   0
-        .byte  3,      0,   0,   0,   0,   0,   0,   0, $80     // RUN/STOP: dialog
-        .byte 10,      0,   0,   0,   0,   0,   0,   0,   0
-#if TEST_EXIT
-        .byte  3,      0,   0,   0, $02,   0,   0,   0,   0     // Y: exit to BASIC
-#else
-        .byte  3,      0,   0,   0,   0, $80,   0,   0,   0     // N: cancel
-        .byte  3,      0,   0,   0,   0,   0,   0,   0,   0
-        .byte  3,      0, $10,   0,   0,   0,   0,   0,   0     // Z: editing resumes
-        .byte  3,      0,   0,   0,   0,   0,   0,   0,   0
-        .byte  3,    $08,   0,   0,   0,   0,   0,   0,   0     // F7: about
-        .byte 10,      0,   0,   0,   0,   0,   0,   0,   0
-#if !TEST_ABOUT
-        .byte  3,      0,   0,   0,   0,   0,   0,   0, $80     // RUN/STOP: close about
-        .byte 10,      0,   0,   0,   0,   0,   0,   0,   0
-        .byte  3,      0,   0,   0,   0,   0,   0,   0, $08     // 2: editing resumes
-#endif
-#endif
-        .byte  0
+#import "tests.asm"
 #endif

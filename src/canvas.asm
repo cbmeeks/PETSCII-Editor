@@ -38,31 +38,35 @@ put_code:
         sta (zp_clr),y
         rts
 
-// petscii_to_screen - A = PETSCII -> A = screen code (+rvs)
+// petscii_to_screen - A = PETSCII -> A = screen code (+rvs flag)
 petscii_to_screen:
-        cmp #$ff
-        bne !+
-        lda #$5e
-        jmp p2s_rvs
-!:      cmp #$c0                // $c0-$fe -> $40-$7e
-        bcc !+
-        sbc #$80
-        jmp p2s_rvs
-!:      cmp #$a0                // $a0-$bf -> $60-$7f
-        bcc !+
-        sbc #$40
-        jmp p2s_rvs
-!:      cmp #$60                // $60-$7f -> $40-$5f
-        bcc !+
-        sbc #$20
-        jmp p2s_rvs
-!:      cmp #$40                // $40-$5f -> $00-$1f
-        bcc p2s_rvs             // $20-$3f unchanged
-        sbc #$40
-p2s_rvs:
+        jsr p2s_raw
         ldx rvs_flag
         beq !+
         ora #$80
+!:      rts
+
+// p2s_raw - A = PETSCII -> A = screen code (no reverse)
+p2s_raw:
+        cmp #$ff
+        bne !+
+        lda #$5e
+        rts
+!:      cmp #$c0                // $c0-$fe -> $40-$7e
+        bcc !+
+        sbc #$80
+        rts
+!:      cmp #$a0                // $a0-$bf -> $60-$7f
+        bcc !+
+        sbc #$40
+        rts
+!:      cmp #$60                // $60-$7f -> $40-$5f
+        bcc !+
+        sbc #$20
+        rts
+!:      cmp #$40                // $40-$5f -> $00-$1f
+        bcc !+                  // $20-$3f unchanged
+        sbc #$40
 !:      rts
 
 // --- cursor movement (clamped at the edges) --------------------

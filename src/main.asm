@@ -1,6 +1,7 @@
 // ---------------------------------------------------------------
-// PETSCII Editor - phase one
-// Paint PETSCII characters with keyboard / joystick (port 2).
+// PETSCII Editor
+// Paint PETSCII characters with keyboard / joystick (port 2),
+// save and load pictures on disk.
 // Build: make      Run: make run
 // ---------------------------------------------------------------
 #import "const.asm"
@@ -70,6 +71,7 @@ init:
         lda #>test_script
         sta ts_ptr+1
 #endif
+        jsr disk_init
         jsr frame_init
         jsr kbd_clear
         jsr flush_keys
@@ -136,3 +138,8 @@ save_memptr:    .byte 0
 #import "input.asm"
 #import "window.asm"
 #import "dialogs.asm"
+#import "textinput.asm"
+#import "picture.asm"
+#import "disk.asm"
+#import "savedlg.asm"
+#import "explorer.asm"

@@ -19,6 +19,12 @@ handle_key:
 !:      cmp #K_F7
         bne !+
         jmp about_dialog        // returns C=0
+!:      cmp #K_F1
+        bne !+
+        jmp explorer            // returns C=0
+!:      cmp #K_F3
+        bne !+
+        jmp save_dialog         // returns C=0
 
         // control keys
 !:      ldx #ctl_keys_end - ctl_keys - 1
@@ -74,45 +80,18 @@ color_keys:
         .byte $81, $95, $96, $97, $98, $99, $9a, $9b
 
 // ---------------------------------------------------------------
-// joy_poll - port 2, with auto-repeat; fire stamps last char
+// Joystick port 2
 .const JOY_DELAY1 = 12
 .const JOY_DELAY2 = 4
 
+// joy_poll - editor: move the cursor, fire stamps the last char
 joy_poll:
-        lda CIA1_PRA
-        eor #$ff
-        and #$1f
-        sta joy_now
-
-        // fire, on press edge only
+        jsr joy_read
+        sta joy_bits
         and #$10
         beq !+
-        lda joy_prev
-        and #$10
-        bne !+
         jsr canvas_stamp
-!:
-        lda joy_now
-        and #$0f
-        bne jp_dir
-        lda #0                  // centred: reset repeat
-        sta joy_delay
-        jmp jp_done
-jp_dir:
-        lda joy_delay
-        beq jp_first
-        dec joy_delay
-        bne jp_done
-        lda #JOY_DELAY2
-        sta joy_delay
-        jmp jp_move
-jp_first:
-        lda #JOY_DELAY1
-        sta joy_delay
-jp_move:
-        lda joy_now
-        sta joy_bits
-        lsr joy_bits
+!:      lsr joy_bits
         bcc !+
         jsr move_up
 !:      lsr joy_bits
@@ -122,14 +101,62 @@ jp_move:
         bcc !+
         jsr move_left
 !:      lsr joy_bits
-        bcc jp_done
+        bcc !+
         jsr move_right
-jp_done:
+!:      rts
+
+// joy_read - call once per frame. Returns A:
+//   bits 0-3  up/down/left/right to act on this frame (auto-repeat:
+//             at once, after JOY_DELAY1 frames, then every JOY_DELAY2)
+//   bit 4     fire was just pressed
+joy_read:
+        lda CIA1_PRA
+        eor #$ff
+        and #$1f
+        sta joy_now
+        lda #0
+        sta joy_out
+
+        // fire, on press edge only
+        lda joy_now
+        and #$10
+        beq !+
+        lda joy_prev
+        and #$10
+        bne !+
+        lda #$10
+        sta joy_out
+!:
+        lda joy_now
+        and #$0f
+        bne jr_dir
+        lda #0                  // centred: reset repeat
+        sta joy_delay
+        jmp jr_done
+jr_dir:
+        lda joy_delay
+        beq jr_first
+        dec joy_delay
+        bne jr_done
+        lda #JOY_DELAY2
+        sta joy_delay
+        jmp jr_move
+jr_first:
+        lda #JOY_DELAY1
+        sta joy_delay
+jr_move:
+        lda joy_now
+        and #$0f
+        ora joy_out
+        sta joy_out
+jr_done:
         lda joy_now
         sta joy_prev
+        lda joy_out
         rts
 
 joy_now:        .byte 0
 joy_prev:       .byte 0
 joy_delay:      .byte 0
 joy_bits:       .byte 0
+joy_out:        .byte 0

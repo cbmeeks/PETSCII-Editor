@@ -9,6 +9,13 @@
 .const SPR_DATA   = $0340          // block 13 (tape buffer)
 .const SPR_BLOCK  = SPR_DATA / 64
 .const WS_BASE    = $c000          // window save stack ($c000-$cfff)
+.const PIC_BUF    = $4000          // picture snapshot / load target
+.const PIC_SIZE   = 2002           // 1000 chars + 1000 colours + border + bg
+.const DIR_BUF    = $5000          // directory entries
+.const DIR_MAX    = 144
+.const DIR_ENTRY  = 32
+.const FNAME_MAX  = 16
+.const DEVICE     = 8
 
 // Zero page (free while KERNAL runs without RS232)
 .const zp_scr     = $fb            // screen pointer
@@ -16,6 +23,8 @@
 .const zp_ws      = $f7            // window save-stack pointer (persistent)
 .const zp_txt     = $f9            // text / descriptor pointer
 .const ts_ptr     = $02            // test build only: script pointer
+.const zp_dir     = $22            // directory entry pointer (BASIC temp)
+.const zp_tmp     = $24            // SAVE start pointer (BASIC temp)
 
 // VIC-II
 .const VIC_SP0X   = $d000
@@ -39,6 +48,19 @@
 
 // KERNAL / system
 .const CLRSCR     = $e544
+.const SETMSG     = $ff90
+.const READST     = $ffb7
+.const SETLFS     = $ffba
+.const SETNAM     = $ffbd
+.const OPEN       = $ffc0
+.const CLOSE      = $ffc3
+.const CHKIN      = $ffc6
+.const CHKOUT     = $ffc9
+.const CLRCHN     = $ffcc
+.const CHRIN      = $ffcf
+.const CHROUT     = $ffd2
+.const LOAD       = $ffd5
+.const SAVE       = $ffd8
 .const KB_COUNT   = $c6            // chars in keyboard buffer
 .const KB_CURKEY  = $cb            // current key matrix code ($40 = none)
 .const TXT_COLOR  = $0286
@@ -46,6 +68,8 @@
 
 // PETSCII control codes
 .const K_STOP     = $03
+.const K_F1       = $85
+.const K_F3       = $86
 .const K_F7       = $88
 .const K_RETURN   = $0d
 .const K_DOWN     = $11
@@ -60,6 +84,7 @@
 // Colours
 .const BLACK      = 0
 .const WHITE      = 1
+.const RED        = 2
 .const YELLOW     = 7
 .const LIGHT_BLUE = 14
 .const LIGHT_GREY = 15
